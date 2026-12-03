@@ -179,12 +179,13 @@ async def get_conversation_detail(
     conversation_id: str, user_id: str
 ) -> dict | None:
     def _fetch():
+        # maybe_single() returns None data instead of raising when no rows found
         conv = (
             _client.table("conversations")
             .select("id, title")
             .eq("id", conversation_id)
             .eq("user_id", user_id)
-            .single()
+            .maybe_single()
             .execute()
         )
         if not conv.data:
