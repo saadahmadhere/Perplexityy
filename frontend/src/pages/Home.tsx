@@ -1,5 +1,7 @@
+import { useState } from 'react'
 import { useNavigate, Link } from 'react-router-dom'
 import SearchInput from '../components/SearchInput'
+import LoginModal from '../components/LoginModal'
 import { useAuth } from '../hooks/useAuth'
 
 const EXAMPLE_QUERIES = [
@@ -12,19 +14,29 @@ const EXAMPLE_QUERIES = [
 export default function Home() {
   const navigate = useNavigate()
   const { user } = useAuth()
+  const [showModal, setShowModal] = useState(false)
+  const [pendingQuery, setPendingQuery] = useState<string | null>(null)
 
   function handleSubmit(query: string) {
     if (!user) {
-      // Unauthenticated: redirect to login with return intent
-      navigate('/login', { state: { next: '/', pendingQuery: query } })
+      setPendingQuery(query)
+      setShowModal(true)
       return
     }
-    // Pass initial query to Search page via navigation state
     navigate('/c/new', { state: { initialQuery: query } })
   }
 
-  function handleChipClick(query: string) {
-    handleSubmit(query)
+  function handleModalSuccess() {
+    setShowModal(false)
+    if (pendingQuery) {
+      navigate('/c/new', { state: { initialQuery: pendingQuery } })
+      setPendingQuery(null)
+    }
+  }
+
+  function handleModalClose() {
+    setShowModal(false)
+    setPendingQuery(null)
   }
 
   return (
@@ -47,7 +59,7 @@ export default function Home() {
             <button
               key={query}
               type="button"
-              onClick={() => handleChipClick(query)}
+              onClick={() => handleSubmit(query)}
               className="bg-[#242424] border border-[#333] rounded-full px-4 py-2 text-sm text-gray-300 hover:border-teal-400/50 hover:text-white transition-colors"
             >
               {query}
@@ -65,6 +77,10 @@ export default function Home() {
           </p>
         )}
       </div>
+
+      {showModal && (
+        <LoginModal onClose={handleModalClose} onSuccess={handleModalSuccess} />
+      )}
     </div>
   )
 }
