@@ -22,17 +22,6 @@ function SkeletonLoader() {
   )
 }
 
-function SourcesRow({ sources }: { sources: Source[] }) {
-  if (sources.length === 0) return null
-  return (
-    <div className="flex flex-wrap gap-2 mb-3">
-      {sources.map((source, i) => (
-        <SourcePill key={source.url + i} source={source} index={i + 1} />
-      ))}
-    </div>
-  )
-}
-
 export default function MessageThread({
   messages,
   streamingContent,
